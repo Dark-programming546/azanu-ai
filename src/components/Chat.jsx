@@ -1,16 +1,27 @@
 import { useState, useEffect, useRef } from "react";
+import Message from "./Message";
 
 export default function Chat({ messages, onSend }) {
   const [input, setInput] = useState("");
   const chatEndRef = useRef(null);
 
+  // 📤 Send message
   const handleSend = () => {
-    if (!input.trim()) return;
-    onSend(input);
+    const trimmed = input.trim();
+    if (!trimmed) return;
+
+    onSend(trimmed);
     setInput("");
   };
 
-  // ✅ Auto scroll
+  // ⌨️ Handle Enter key
+  const handleKeyDown = (e) => {
+    if (e.key === "Enter") {
+      handleSend();
+    }
+  };
+
+  // 🔽 Auto scroll to latest message
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
@@ -18,59 +29,59 @@ export default function Chat({ messages, onSend }) {
   return (
     <div className="flex flex-col h-screen w-full bg-black text-white">
 
-      {/* Messages Area */}
+      {/* 💬 Messages */}
       <div className="flex-1 overflow-y-auto p-6 space-y-4">
 
-        {/* ✅ Empty Chat Screen */}
         {messages.length === 0 ? (
+          // 🟡 Empty State
           <div className="flex flex-col items-center justify-center h-full text-gray-400">
             <h2 className="text-xl mb-2">Start a new conversation</h2>
             <p>Ask anything about coding, math, or engineering</p>
           </div>
         ) : (
           messages.map((msg, index) => (
-            <div
+            <Message
               key={index}
-              className={`max-w-xl px-4 py-3 rounded-2xl text-sm leading-relaxed ${
-                msg.role === "user"
-                  ? "bg-blue-600 ml-auto"
-                  : "bg-gray-700 mr-auto"
-              }`}
-            >
-              {msg.text}
-            </div>
+              role={msg.role}
+              text={msg.text}
+            />
           ))
         )}
 
-        {/* ✅ Auto scroll anchor */}
-        <div ref={chatEndRef}></div>
+        {/* 🔽 Scroll anchor */}
+        <div ref={chatEndRef} />
       </div>
 
-      {/* Input Box */}
+      {/* ⌨️ Input Area */}
       <div className="p-4 border-t border-gray-700">
         <div className="flex items-center bg-gray-800 rounded-2xl px-4 py-3 shadow-md">
 
           {/* ➕ Upload */}
-          <label className="cursor-pointer p-2 hover:bg-gray-700 rounded-full">
+          <label className="cursor-pointer p-2 hover:bg-gray-700 rounded-full transition">
             +
             <input
               type="file"
               className="hidden"
-              onChange={(e) => console.log(e.target.files[0])}
+              onChange={(e) => {
+                const file = e.target.files[0];
+                if (file) {
+                  console.log("Uploaded:", file);
+                }
+              }}
             />
           </label>
 
-          {/* Input */}
+          {/* 📝 Input */}
           <input
             type="text"
             placeholder="Type your message..."
             className="flex-1 bg-transparent text-white outline-none px-2 placeholder-gray-400"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && handleSend()}
+            onKeyDown={handleKeyDown}
           />
 
-          {/* ➤ Send */}
+          {/* 🚀 Send */}
           <button
             onClick={handleSend}
             disabled={!input.trim()}
@@ -88,6 +99,7 @@ export default function Chat({ messages, onSend }) {
     </div>
   );
 }
+
 
 
 

@@ -15,12 +15,12 @@ function App() {
 
   const [currentChatId, setCurrentChatId] = useState(1);
 
-  // Get current chat safely
-  const currentChat = chats.find(
-    (chat) => chat.id === currentChatId
-  ) || chats[0];
+  // 🔍 Get current chat safely
+  const currentChat =
+    chats.find((chat) => chat.id === currentChatId) ||
+    chats[0];
 
-  // Add new chat
+  // ➕ Create new chat
   const createNewChat = () => {
     const newChat = {
       id: Date.now(),
@@ -32,22 +32,25 @@ function App() {
     setCurrentChatId(newChat.id);
   };
 
-  // Send message
+  // 📤 Send message
   const sendMessage = (text) => {
-    const newUserMessage = { role: "user", text };
+    if (!currentChat) return; // 🔒 Safety check
 
+    const userMessage = { role: "user", text };
+
+    // Add user message
     setChats((prevChats) =>
       prevChats.map((chat) =>
         chat.id === currentChatId
           ? {
               ...chat,
-              messages: [...chat.messages, newUserMessage],
+              messages: [...chat.messages, userMessage],
             }
           : chat
       )
     );
 
-    // Fake AI response
+    // 🤖 Fake AI response
     setTimeout(() => {
       const aiMessage = {
         role: "ai",
@@ -69,6 +72,8 @@ function App() {
 
   return (
     <div className="flex h-screen">
+
+      {/* 📌 Sidebar */}
       <Sidebar
         chats={chats}
         onNewChat={createNewChat}
@@ -76,10 +81,12 @@ function App() {
         currentChatId={currentChatId}
       />
 
+      {/* 💬 Chat */}
       <Chat
         messages={currentChat.messages}
         onSend={sendMessage}
       />
+
     </div>
   );
 }
