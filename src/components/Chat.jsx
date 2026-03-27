@@ -1,30 +1,12 @@
 import { useState } from "react";
 
-export default function Chat() {
-  const [messages, setMessages] = useState([
-    { role: "ai", text: "Hello! How can I help you?" },
-  ]);
-
+export default function Chat({ messages, onSend }) {
   const [input, setInput] = useState("");
 
   const handleSend = () => {
     if (!input.trim()) return;
-
-    const newMessages = [
-      ...messages,
-      { role: "user", text: input },
-    ];
-
-    setMessages(newMessages);
+    onSend(input);
     setInput("");
-
-    // Fake AI response
-    setTimeout(() => {
-      setMessages((prev) => [
-        ...prev,
-        { role: "ai", text: "This is a demo response 🤖" },
-      ]);
-    }, 1000);
   };
 
   return (
@@ -88,5 +70,6 @@ export default function Chat() {
     </div>
   );
 }
+
 
 
