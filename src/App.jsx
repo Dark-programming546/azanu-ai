@@ -1,10 +1,17 @@
+import Sidebar from "./components/Sidebar";
+
 function App() {
   return (
-    <div className="bg-black text-white h-screen flex items-center justify-center">
-      <h1 className="text-2xl">Azanu AI Assistant 🚀</h1>
+    <div className="flex">
+      <Sidebar />
+
+      <div className="flex-1 bg-black text-white h-screen flex items-center justify-center">
+        Chat Area (Coming Next 🔥)
+      </div>
     </div>
   );
 }
 
 export default App;
+
 
