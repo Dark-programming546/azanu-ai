@@ -15,10 +15,10 @@ function App() {
 
   const [currentChatId, setCurrentChatId] = useState(1);
 
-  // Get current chat
+  // Get current chat safely
   const currentChat = chats.find(
     (chat) => chat.id === currentChatId
-  );
+  ) || chats[0];
 
   // Add new chat
   const createNewChat = () => {
@@ -27,21 +27,21 @@ function App() {
       title: `Chat ${chats.length + 1}`,
       messages: [],
     };
-    setChats([newChat, ...chats]);
+
+    setChats((prev) => [newChat, ...prev]);
     setCurrentChatId(newChat.id);
   };
 
   // Send message
   const sendMessage = (text) => {
+    const newUserMessage = { role: "user", text };
+
     setChats((prevChats) =>
       prevChats.map((chat) =>
         chat.id === currentChatId
           ? {
               ...chat,
-              messages: [
-                ...chat.messages,
-                { role: "user", text },
-              ],
+              messages: [...chat.messages, newUserMessage],
             }
           : chat
       )
@@ -49,18 +49,17 @@ function App() {
 
     // Fake AI response
     setTimeout(() => {
+      const aiMessage = {
+        role: "ai",
+        text: "Demo AI response 🤖",
+      };
+
       setChats((prevChats) =>
         prevChats.map((chat) =>
           chat.id === currentChatId
             ? {
                 ...chat,
-                messages: [
-                  ...chat.messages,
-                  {
-                    role: "ai",
-                    text: "Demo AI response 🤖",
-                  },
-                ],
+                messages: [...chat.messages, aiMessage],
               }
             : chat
         )
@@ -69,11 +68,12 @@ function App() {
   };
 
   return (
-    <div className="flex">
+    <div className="flex h-screen">
       <Sidebar
         chats={chats}
         onNewChat={createNewChat}
         onSelectChat={setCurrentChatId}
+        currentChatId={currentChatId}
       />
 
       <Chat
