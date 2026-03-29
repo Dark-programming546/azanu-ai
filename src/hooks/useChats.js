@@ -13,50 +13,67 @@ export default function useChats() {
 
   const [currentChatId, setCurrentChatId] = useState(1);
 
-  const currentChat = chats.find(
-    (chat) => chat.id === currentChatId
-  );
+  const currentChat =
+    chats.find((chat) => chat.id === currentChatId) || chats[0];
 
+  // ➕ Create new chat
   const createNewChat = () => {
     const newChat = {
       id: Date.now(),
       title: `Chat ${chats.length + 1}`,
       messages: [],
     };
-    setChats([newChat, ...chats]);
+
+    setChats((prev) => [newChat, ...prev]);
     setCurrentChatId(newChat.id);
   };
 
-  const sendMessage = (text) => {
-    setChats((prev) =>
-      prev.map((chat) =>
+  // 📤 Send message (THIS is where AI logic should go)
+  const sendMessage = async (text) => {
+    const userMessage = { role: "user", text };
+
+    // Add user message
+    setChats((prevChats) =>
+      prevChats.map((chat) =>
         chat.id === currentChatId
           ? {
               ...chat,
-              messages: [
-                ...chat.messages,
-                { role: "user", text },
-              ],
+              messages: [...chat.messages, userMessage],
             }
           : chat
       )
     );
 
-    setTimeout(() => {
-      setChats((prev) =>
-        prev.map((chat) =>
+    try {
+      // 🔥 CALL YOUR BACKEND HERE
+      const res = await fetch("http://localhost:5000/chat", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ message: text }),
+      });
+
+      const data = await res.json();
+
+      const aiMessage = {
+        role: "ai",
+        text: data.reply, // backend response
+      };
+
+      setChats((prevChats) =>
+        prevChats.map((chat) =>
           chat.id === currentChatId
             ? {
                 ...chat,
-                messages: [
-                  ...chat.messages,
-                  { role: "ai", text: "AI response 🤖" },
-                ],
+                messages: [...chat.messages, aiMessage],
               }
             : chat
         )
       );
-    }, 1000);
+    } catch (error) {
+      console.error("Error:", error);
+    }
   };
 
   return {
@@ -68,3 +85,4 @@ export default function useChats() {
     sendMessage,
   };
 }
+
